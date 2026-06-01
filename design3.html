@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pizza House — Fire & Dough Since 1981</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,600&family=Barlow+Condensed:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════ RESET & VARS */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --fire: #FF4500;
+  --ember: #FF8C00;
+  --gold: #D4A017;
+  --ash: #1A1208;
+  --char: #0D0D0D;
+  --smoke: #1E1E1E;
+  --crust: #C8955F;
+  --cream: #FFF8EE;
+  --text-dim: rgba(255,255,255,0.55);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--char);
+  color: #fff;
+  font-family: 'Barlow Condensed', sans-serif;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ─── CUSTOM CURSOR */
+.cursor {
+  display: none;
+}
+.cursor-ring {
+  display: none;
+}
+
+/* ─── NOISE OVERLAY */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 9990;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.6;
+}
+
+/* ═══════════════════════════════════════ NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 60px;
+  mix-blend-mode: normal;
+  transition: background .4s, padding .4s;
+}
+nav.scrolled {
+  background: rgba(10,10,10,0.95);
+  backdrop-filter: blur(20px);
+  padding: 12px 60px;
+  border-bottom: 1px solid rgba(255,69,0,0.2);
+}
+
+.nav-logo {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+.nav-logo-main {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 6px;
+  background: linear-gradient(90deg, #fff, var(--ember));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.nav-logo-sub {
+  font-size: 8px;
+  letter-spacing: 5px;
+  color: var(--fire);
+  text-transform: uppercase;
+  margin-top: -2px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 0;
+  list-style: none;
+}
+.nav-links a {
+  display: block;
+  padding: 8px 20px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.7);
+  text-decoration: none;
+  position: relative;
+  transition: color .3s;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 20px; right: 20px;
+  height: 1px;
+  background: var(--fire);
+  transform: scaleX(0);
+  transition: transform .3s;
+}
+.nav-links a:hover { color: #fff; }
+.nav-links a:hover::after { transform: scaleX(1); }
+
+.nav-cta {
+  background: var(--fire);
+  color: #fff;
+  border: none;
+  padding: 10px 24px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 15px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+}
+.nav-cta:hover { background: var(--ember); transform: scale(1.05); }
+
+/* ═══════════════════════════════════════ HERO */
+.hero {
+  height: 60vh;
+  min-height: 420px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.hero-video-bg {
+  position: absolute; inset: 0;
+  z-index: 0;
+}
+.hero-video-bg video {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  filter: brightness(0.35) saturate(1.4);
+}
+.hero-video-bg::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(13,13,13,0.98) 0%, rgba(13,13,13,0.4) 50%, transparent 100%);
+}
+
+/* fallback image behind video */
+.hero-video-bg {
+  background: url('https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1600&q=80') center/cover;
+}
+
+/* animated fire glow from bottom */
+@keyframes fireGlow {
+  0%, 100% { opacity: 0.4; transform: scaleY(1); }
+  50% { opacity: 0.7; transform: scaleY(1.05); }
+}
+.hero-fire {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 300px;
+  background: radial-gradient(ellipse at 50% 100%, rgba(255,69,0,0.25) 0%, transparent 70%);
+  animation: fireGlow 3s ease-in-out infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  padding: 0 80px 80px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  width: 100%;
+}
+
+.hero-left {}
+.hero-eyebrow {
+  font-size: 11px;
+  letter-spacing: 5px;
+  color: var(--fire);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hero-eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 30px; height: 1px;
+  background: var(--fire);
+}
+
+.hero-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(80px, 12vw, 160px);
+  line-height: 0.88;
+  letter-spacing: 2px;
+  color: #fff;
+  text-shadow: 0 0 80px rgba(255,69,0,0.3);
+}
+.hero-title em {
+  font-style: normal;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.3);
+  color: transparent;
+  display: block;
+}
+.hero-title strong {
+  color: var(--ember);
+  font-style: normal;
+}
+
+.hero-right {
+  text-align: right;
+  max-width: 300px;
+}
+.hero-desc {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 18px;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.7);
+  margin-bottom: 28px;
+}
+.hero-price-badge {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid rgba(255,140,0,0.4);
+  padding: 16px 24px;
+  margin-bottom: 24px;
+  position: relative;
+}
+.hero-price-badge::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(255,69,0,0.2);
+}
+.price-from { font-size: 9px; letter-spacing: 3px; color: var(--text-dim); text-transform: uppercase; }
+.price-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 52px;
+  letter-spacing: 2px;
+  background: linear-gradient(180deg, #fff, var(--ember));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  line-height: 1;
+}
+.price-sub { font-size: 9px; letter-spacing: 2px; color: var(--text-dim); }
+
+..btn-fire {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--fire), var(--ember));
+  color: #fff;
+  padding: 14px 32px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  letter-spacing: 3px;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform .3s;
+  clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+}
+.btn-fire::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  transform: translateX(-100%);
+  transition: transform .4s;
+}
+.btn-fire:hover { transform: translateY(-3px); }
+.btn-fire:hover::before { transform: translateX(0); }
+
+/* scroll indicator */
+.scroll-indicator {
+  position: absolute;
+  bottom: 30px; right: 50%;
+  transform: translateX(50%);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--text-dim);
+}
+@keyframes scrollBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(8px); }
+}
+.scroll-line {
+  width: 1px; height: 50px;
+  background: linear-gradient(to bottom, var(--fire), transparent);
+  animation: scrollBounce 2s ease-in-out infinite;
+}
+
+/* ═══════════════════════════════════════ MARQUEE STRIP */
+.marquee-strip {
+  background: var(--fire);
+  padding: 10px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+}
+@keyframes marqueeScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-inner {
+  display: inline-block;
+  animation: marqueeScroll 20s linear infinite;
+}
+.marquee-inner span {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 14px;
+  letter-spacing: 4px;
+  padding: 0 30px;
+}
+.marquee-inner em { font-style: normal; opacity: 0.5; }
+
+/* ═══════════════════════════════════════ ABOUT SPLIT */
+.about-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 70vh;
+}
+.about-img {
+  position: relative;
+  overflow: hidden;
+}
+.about-img img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  filter: brightness(0.8) saturate(1.2);
+  transition: transform 8s ease;
+}
+.about-img:hover img { transform: scale(1.06); }
+.about-img-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to right, transparent 60%, var(--char));
+}
+.about-year {
+  position: absolute;
+  bottom: 40px; left: 40px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 120px;
+  line-height: 1;
+  color: rgba(255,255,255,0.08);
+  letter-spacing: -4px;
+  user-select: none;
+}
+.about-text {
+  padding: 80px 70px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.section-label {
+  font-size: 10px;
+  letter-spacing: 5px;
+  color: var(--fire);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 12px;
+}
+.section-label::before { content: ''; display: inline-block; width: 24px; height: 1px; background: var(--fire); }
+.about-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 52px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #fff;
+  margin-bottom: 24px;
+}
+.about-heading em { color: var(--ember); font-style: italic; }
+.about-body {
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--text-dim);
+  margin-bottom: 32px;
+}
+.stats-row {
+  display: flex;
+  gap: 40px;
+  margin-bottom: 40px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+.stat {}
+.stat-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 48px;
+  letter-spacing: 2px;
+  background: linear-gradient(135deg, var(--fire), var(--ember));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  line-height: 1;
+}
+.stat-label { font-size: 11px; letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase; }
+
+/* ═══════════════════════════════════════ VIDEO CARDS */
+.videos-section {
+  padding: 100px 60px;
+  background: var(--smoke);
+  position: relative;
+  overflow: hidden;
+}
+.videos-section::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--fire) 30%, var(--ember) 70%, transparent);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 60px;
+}
+.sec-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 72px;
+  letter-spacing: 4px;
+  line-height: 0.9;
+  color: #fff;
+}
+.sec-title span {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-weight: 300;
+  font-style: italic;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+
+.video-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.video-card {
+  position: relative;
+  background: #111;
+  overflow: hidden;
+  cursor: default;
+  border: 1px solid rgba(255,255,255,0.05);
+  transition: border-color .4s;
+}
+.video-card:hover { border-color: rgba(255,69,0,0.4); }
+
+/* angled corner accent */
+.video-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 0; height: 0;
+  border-top: 30px solid var(--fire);
+  border-left: 30px solid transparent;
+  z-index: 4;
+  transition: border-width .3s;
+}
+.video-card:hover::before { border-width: 40px; }
+
+.video-wrap {
+  position: relative;
+  aspect-ratio: 16/9;
+  max-height: 260px;
+  overflow: hidden;
+  background: #000;
+}
+.video-wrap video {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform .6s ease, filter .4s;
+  filter: brightness(0.75) saturate(1.2);
+}
+.video-card:hover .video-wrap video {
+  transform: scale(1.05);
+  filter: brightness(0.9) saturate(1.4);
+}
+
+/* play button overlay */
+.play-overlay {
+  position: absolute; inset: 0; z-index: 3;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.3);
+  transition: background .3s;
+}
+.video-card:hover .play-overlay { background: rgba(0,0,0,0.1); }
+
+.play-btn {
+  width: 64px; height: 64px;
+  border: 2px solid rgba(255,255,255,0.8);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .3s, background .3s, border-color .3s;
+  position: relative;
+}
+.play-btn::after {
+  content: '';
+  width: 0; height: 0;
+  border-style: solid;
+  border-width: 10px 0 10px 18px;
+  border-color: transparent transparent transparent #fff;
+  margin-left: 4px;
+}
+.play-btn::before {
+  content: '';
+  position: absolute; inset: -6px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,69,0,0.4);
+  transform: scale(0.8);
+  transition: transform .4s;
+}
+.video-card:hover .play-btn {
+  background: var(--fire);
+  border-color: var(--fire);
+  transform: scale(1.1);
+}
+.video-card:hover .play-btn::before { transform: scale(1.2); }
+
+/* card content below video */
+.video-card-body {
+  padding: 24px 24px 28px;
+  position: relative;
+}
+.video-card-body::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 24px; right: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--fire), transparent);
+}
+
+.vc-category {
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--fire);
+  margin-bottom: 8px;
+}
+.vc-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 8px;
+  line-height: 1.1;
+}
+.vc-ingredients {
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.vc-ingredients span {
+  padding: 2px 8px;
+  border: 1px solid rgba(255,255,255,0.1);
+  font-size: 10px;
+}
+.vc-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.vc-price {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  letter-spacing: 2px;
+  background: linear-gradient(90deg, var(--fire), var(--ember));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.vc-order {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #fff;
+  padding: 8px 20px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all .3s;
+  clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+}
+.vc-order:hover { background: var(--fire); border-color: var(--fire); }
+
+/* ═══════════════════════════════════════ MENU DIAGONAL */
+.menu-section {
+  padding: 100px 60px;
+  position: relative;
+  overflow: hidden;
+}
+/* diagonal divider */
+.menu-section::before {
+  content: '';
+  position: absolute;
+  top: -60px; left: 0; right: 0;
+  height: 120px;
+  background: var(--smoke);
+  clip-path: polygon(0 0, 100% 0, 100% 40%, 0 100%);
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin-top: 60px;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 30px;
+  background: rgba(255,255,255,0.02);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  border-right: 1px solid rgba(255,255,255,0.05);
+  position: relative;
+  transition: background .3s;
+  overflow: hidden;
+  cursor: default;
+}
+.menu-item::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 0;
+  background: linear-gradient(to right, rgba(255,69,0,0.1), transparent);
+  transition: width .4s;
+}
+.menu-item:hover { background: rgba(255,255,255,0.04); }
+.menu-item:hover::before { width: 100%; }
+
+.menu-item-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 36px;
+  color: rgba(255,255,255,0.06);
+  width: 40px;
+  flex-shrink: 0;
+}
+.menu-item-info { flex: 1; }
+.menu-item-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 2px;
+}
+.menu-item-desc { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+.menu-item-price {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  color: var(--ember);
+  letter-spacing: 1px;
+  flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════ GALLERY */
+.gallery-section {
+  padding: 100px 60px;
+  background: var(--smoke);
+}
+
+.gallery-masonry {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: 280px 280px;
+  gap: 6px;
+  margin-top: 60px;
+}
+.g-item {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+.g-item.tall { grid-row: span 2; }
+.g-item img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform .6s ease, filter .4s;
+  filter: brightness(0.7) saturate(1.1);
+}
+.g-item:hover img { transform: scale(1.08); filter: brightness(0.9) saturate(1.4); }
+.g-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity .4s;
+  display: flex; align-items: flex-end;
+  padding: 20px;
+}
+.g-item:hover .g-overlay { opacity: 1; }
+.g-caption {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+  transform: translateY(10px);
+  transition: transform .4s;
+}
+.g-item:hover .g-caption { transform: translateY(0); }
+
+/* ═══════════════════════════════════════ TESTIMONIAL */
+.testimonial-section {
+  padding: 100px 60px;
+  text-align: center;
+  position: relative;
+}
+.testimonial-section::before {
+  content: '"';
+  position: absolute;
+  top: 20px; left: 50%; transform: translateX(-50%);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 280px;
+  line-height: 1;
+  color: rgba(255,69,0,0.06);
+  user-select: none;
+  pointer-events: none;
+}
+.testimonial-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(24px, 3vw, 38px);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.5;
+  color: rgba(255,255,255,0.85);
+  max-width: 800px;
+  margin: 0 auto 32px;
+  position: relative;
+  z-index: 1;
+}
+.testimonial-author {
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--fire);
+  margin-bottom: 4px;
+}
+.testimonial-role { font-size: 11px; color: var(--text-dim); letter-spacing: 1px; }
+
+.testimonial-nav {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 40px;
+}
+.t-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  cursor: pointer;
+  transition: background .3s, transform .3s;
+}
+.t-dot.active { background: var(--fire); transform: scale(1.5); }
+
+/* ═══════════════════════════════════════ CONTACT */
+.contact-section {
+  padding: 100px 60px;
+  background: var(--ash);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+.contact-info {}
+.contact-info .section-label { margin-bottom: 20px; }
+.contact-info h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 64px;
+  letter-spacing: 3px;
+  color: #fff;
+  margin-bottom: 24px;
+  line-height: 0.95;
+}
+.contact-info h2 span { color: var(--fire); }
+.contact-info p { font-size: 15px; line-height: 1.8; color: var(--text-dim); margin-bottom: 40px; }
+
+.contact-details-list {}
+.cdl-item {
+  display: flex;
+  gap: 20px;
+  padding: 18px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  align-items: flex-start;
+}
+.cdl-icon {
+  width: 36px; height: 36px;
+  border: 1px solid rgba(255,69,0,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  color: var(--fire);
+  flex-shrink: 0;
+}
+.cdl-label { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-dim); }
+.cdl-value { font-size: 14px; color: #fff; margin-top: 2px; }
+
+.contact-form {}
+.form-group { margin-bottom: 16px; position: relative; }
+.form-group label {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--fire);
+  margin-bottom: 8px;
+}
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-bottom: 1px solid rgba(255,69,0,0.3);
+  color: #fff;
+  padding: 12px 16px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 15px;
+  letter-spacing: 1px;
+  outline: none;
+  transition: border-color .3s, background .3s;
+}
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: var(--fire);
+  background: rgba(255,69,0,0.05);
+}
+.form-group textarea { height: 120px; resize: none; display: block; }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* ═══════════════════════════════════════ FOOTER */
+footer {
+  background: #080808;
+  padding: 60px 60px 24px;
+  border-top: 1px solid rgba(255,69,0,0.2);
+}
+.footer-top {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 60px;
+  padding-bottom: 50px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  margin-bottom: 24px;
+}
+.footer-brand .nav-logo-main { font-size: 36px; }
+.footer-brand p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text-dim);
+  margin-top: 16px;
+  max-width: 260px;
+}
+.footer-col h6 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 3px;
+  color: #fff;
+  margin-bottom: 20px;
+  position: relative;
+  padding-bottom: 10px;
+}
+.footer-col h6::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 30px; height: 1px;
+  background: var(--fire);
+}
+.footer-col ul { list-style: none; }
+.footer-col ul li {
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.footer-col ul li a {
+  font-size: 13px;
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: color .2s, padding-left .2s;
+  display: flex; align-items: center; gap: 8px;
+}
+.footer-col ul li a::before {
+  content: '→';
+  color: var(--fire);
+  font-size: 10px;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.footer-col ul li a:hover { color: #fff; padding-left: 8px; }
+.footer-col ul li a:hover::before { opacity: 1; }
+
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer-bottom p { font-size: 11px; color: var(--text-dim); letter-spacing: 1px; }
+.footer-socials { display: flex; gap: 10px; }
+.footer-socials a {
+  width: 32px; height: 32px;
+  border: 1px solid rgba(255,255,255,0.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: all .3s;
+  clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+}
+.footer-socials a:hover { background: var(--fire); border-color: var(--fire); color: #fff; }
+
+/* ═══════════════════════════════════════ SCROLL ANIMATIONS */
+.fade-up {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity .8s ease, transform .8s ease;
+}
+.fade-up.visible { opacity: 1; transform: none; }
+.fade-up.d1 { transition-delay: .1s; }
+.fade-up.d2 { transition-delay: .2s; }
+.fade-up.d3 { transition-delay: .3s; }
+
+/* ember particles */
+@keyframes floatParticle {
+  0% { transform: translateY(0) translateX(0) scale(1); opacity: 0.7; }
+  100% { transform: translateY(-120px) translateX(var(--dx)) scale(0); opacity: 0; }
+}
+.particle {
+  position: absolute;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--fire);
+  pointer-events: none;
+  animation: floatParticle var(--dur) ease-out infinite;
+  animation-delay: var(--delay);
+}
+
+/* ═══════════════════════════════════════ LIGHTBOX */
+.lb {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.96);
+  z-index: 9999;
+  display: none;
+  align-items: center; justify-content: center;
+}
+.lb.open { display: flex; }
+.lb img { max-width: 90vw; max-height: 90vh; object-fit: contain; }
+.lb-close {
+  position: absolute;
+  top: 24px; right: 32px;
+  font-size: 32px;
+  color: #fff;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity .2s;
+}
+.lb-close:hover { opacity: 1; color: var(--fire); }
+
+/* ═══════════════════════════════════════ RESPONSIVE */
+@media (max-width: 1024px) {
+  .video-cards { grid-template-columns: 1fr; max-width: 500px; margin: 0 auto; }
+  .about-split { grid-template-columns: 1fr; }
+  .contact-section { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+  nav ul { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="nav-logo">
+    <span class="nav-logo-main">Pizza House</span>
+    <span class="nav-logo-sub">Fire &amp; Dough Since 1981</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#about">Story</a></li>
+    <li><a href="#specials">Specials</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Reserve a Table</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-video-bg">
+    <!-- fallback background set via CSS; autoplay muted video would go here -->
+    <video autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1600&q=80">
+      <source src="background-videos.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="hero-fire"></div>
+
+  <div class="hero-content">
+    <div class="hero-left">
+      <div class="hero-eyebrow">Chef Fabio Viviani · Authentic Italian</div>
+      <h1 class="hero-title">
+        <em>Born in</em>
+        <span>Naples,</span>
+        <strong>Baked with Fire</strong>
+      </h1>
+    </div>
+    <div class="hero-right">
+      <p class="hero-desc">Wood-fired perfection crafted with passion since 1981. Every pizza tells a story of ancient tradition and uncompromising quality.</p>
+      <div class="hero-price-badge">
+        <span class="price-from">Starting From</span>
+        <span class="price-num">$8.99</span>
+        <span class="price-sub">Per Slice of Heaven</span>
+      </div>
+      <a href="#specials" class="btn-fire">
+        <span>Order Now</span>
+        <span style="font-size:18px">→</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+
+  <!-- ember particles -->
+  <div id="particles"></div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-inner">
+    <span>Margherita</span><em>✦</em>
+    <span>Quattro Stagioni</span><em>✦</em>
+    <span>Parmio</span><em>✦</em>
+    <span>Diavola</span><em>✦</em>
+    <span>Truffle Bianca</span><em>✦</em>
+    <span>Prosciutto e Funghi</span><em>✦</em>
+    <span>Margherita</span><em>✦</em>
+    <span>Quattro Stagioni</span><em>✦</em>
+    <span>Parmio</span><em>✦</em>
+    <span>Diavola</span><em>✦</em>
+    <span>Truffle Bianca</span><em>✦</em>
+    <span>Prosciutto e Funghi</span><em>✦</em>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about-split" id="about">
+  <div class="about-img">
+    <img src="https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?w=900&q=80" alt="Pizza making">
+    <div class="about-img-overlay"></div>
+    <div class="about-year">1981</div>
+  </div>
+  <div class="about-text">
+    <div class="section-label fade-up">Our Story</div>
+    <h2 class="about-heading fade-up d1">Where every bite is an <em>Italian memory</em></h2>
+    <p class="about-body fade-up d2">Born in the heart of Naples, our family has spent over four decades perfecting the art of wood-fired pizza. Every dough is hand-stretched, every sauce is simmered from San Marzano tomatoes picked at peak ripeness, every cheese is sourced directly from Italian artisans.</p>
+    <p class="about-body fade-up d3" style="margin-bottom:0">This isn't fast food — this is slow love, fired at 900°F, served with our whole hearts.</p>
+    <div class="stats-row fade-up">
+      <div class="stat">
+        <div class="stat-num">43+</div>
+        <div class="stat-label">Years of Fire</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">28</div>
+        <div class="stat-label">Pizza Varieties</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">900°</div>
+        <div class="stat-label">Wood Fire Temp</div>
+      </div>
+    </div>
+    <a href="#specials" class="btn-fire fade-up">Explore Our Menu →</a>
+  </div>
+</section>
+
+<!-- VIDEO CARDS / ORDER ONLINE -->
+<section class="videos-section" id="specials">
+  <div class="section-header fade-up">
+    <div>
+      <div class="section-label">Watch &amp; Order</div>
+      <div class="sec-title">
+        <span>Tonight's</span>
+        Chef Specials
+      </div>
+    </div>
+    <a href="#menu" class="btn-fire" style="margin-bottom:8px">See Full Menu →</a>
+  </div>
+
+  <div class="video-cards">
+
+    <!-- CARD 1 -->
+    <div class="video-card fade-up">
+      <div class="video-wrap">
+        <video autoplay muted loop playsinline
+          poster="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=600&q=80"
+          id="vid1">
+          <source src="video1.mp4" type="video/mp4">
+        </video>
+        <div class="play-overlay" onclick="toggleVid('vid1', this)">
+          <div class="play-btn" id="pb1"></div>
+        </div>
+      </div>
+      <div class="video-card-body">
+        <div class="vc-category">Chef's Signature</div>
+        <div class="vc-title">Margherita Classica</div>
+        <div class="vc-ingredients">
+          <span>San Marzano</span><span>Fior di Latte</span><span>Fresh Basil</span><span>EVOO</span>
+        </div>
+        <div class="vc-footer">
+          <span class="vc-price">$14.99</span>
+          <button class="vc-order" onclick="addToOrder('Margherita Classica', '$14.99')">Add to Order</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 2 -->
+    <div class="video-card fade-up d1">
+      <div class="video-wrap">
+        <video autoplay muted loop playsinline
+          poster="https://images.unsplash.com/photo-1548369937-47519962c11a?w=600&q=80"
+          id="vid2">
+          <source src="video2.mp4" type="video/mp4">
+        </video>
+        <div class="play-overlay" onclick="toggleVid('vid2', this)">
+          <div class="play-btn" id="pb2"></div>
+        </div>
+      </div>
+      <div class="video-card-body">
+        <div class="vc-category">Wood-Fired</div>
+        <div class="vc-title">Parmio Royale</div>
+        <div class="vc-ingredients">
+          <span>Parma Ham</span><span>Parmesan</span><span>Ruccola</span><span>Truffle Oil</span>
+        </div>
+        <div class="vc-footer">
+          <span class="vc-price">$16.99</span>
+          <button class="vc-order" onclick="addToOrder('Parmio Royale', '$16.99')">Add to Order</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 3 -->
+    <div class="video-card fade-up d2">
+      <div class="video-wrap">
+        <video autoplay muted loop playsinline
+          poster="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&q=80"
+          id="vid3">
+          <source src="video3.mp4" type="video/mp4">
+        </video>
+        <div class="play-overlay" onclick="toggleVid('vid3', this)">
+          <div class="play-btn" id="pb3"></div>
+        </div>
+      </div>
+      <div class="video-card-body">
+        <div class="vc-category">Seasonal Special</div>
+        <div class="vc-title">Quattro Stagioni</div>
+        <div class="vc-ingredients">
+          <span>Ham</span><span>Mushrooms</span><span>Artichoke</span><span>Olives</span>
+        </div>
+        <div class="vc-footer">
+          <span class="vc-price">$16.99</span>
+          <button class="vc-order" onclick="addToOrder('Quattro Stagioni', '$16.99')">Add to Order</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- order toast -->
+  <div id="orderToast" style="
+    position:fixed; bottom:30px; left:50%; transform:translateX(-50%) translateY(80px);
+    background:var(--fire); color:#fff; padding:14px 28px;
+    font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:2px;
+    transition: transform .4s; z-index:9000;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100%-8px) 100%, 0% 100%);
+  ">
+    🍕 Added to your order!
+  </div>
+</section>
+
+<!-- MENU GRID -->
+<section class="menu-section" id="menu">
+  <div class="section-label fade-up">Full Menu</div>
+  <div class="sec-title fade-up" style="font-family:'Bebas Neue',sans-serif; font-size:72px; letter-spacing:4px;">
+    Every Pizza,<br><span style="color:var(--fire)">a Masterpiece</span>
+  </div>
+  <div class="menu-grid fade-up">
+    <div class="menu-item"><span class="menu-item-num">01</span><div class="menu-item-info"><div class="menu-item-name">Diavola</div><div class="menu-item-desc">Spicy salami, chilli oil, smoked mozzarella</div></div><span class="menu-item-price">$15.99</span></div>
+    <div class="menu-item"><span class="menu-item-num">02</span><div class="menu-item-info"><div class="menu-item-name">Truffle Bianca</div><div class="menu-item-desc">Truffle cream, mushrooms, fontina, rosemary</div></div><span class="menu-item-price">$19.99</span></div>
+    <div class="menu-item"><span class="menu-item-num">03</span><div class="menu-item-info"><div class="menu-item-name">Prosciutto e Funghi</div><div class="menu-item-desc">Prosciutto crudo, wild mushrooms, fior di latte</div></div><span class="menu-item-price">$17.99</span></div>
+    <div class="menu-item"><span class="menu-item-num">04</span><div class="menu-item-info"><div class="menu-item-name">Marinara</div><div class="menu-item-desc">Tomato, garlic, oregano, anchovies, EVOO</div></div><span class="menu-item-price">$11.99</span></div>
+    <div class="menu-item"><span class="menu-item-num">05</span><div class="menu-item-info"><div class="menu-item-name">Bufala e Rucola</div><div class="menu-item-desc">Buffalo mozzarella, cherry tomatoes, rucola</div></div><span class="menu-item-price">$18.99</span></div>
+    <div class="menu-item"><span class="menu-item-num">06</span><div class="menu-item-info"><div class="menu-item-name">Capricciosa</div><div class="menu-item-desc">Ham, artichokes, mushrooms, black olives</div></div><span class="menu-item-price">$16.99</span></div>
+    <div class="menu-item"><span class="menu-item-num">07</span><div class="menu-item-info"><div class="menu-item-name">Napolitana</div><div class="menu-item-desc">Tomato, anchovies, capers, olives, oregano</div></div><span class="menu-item-price">$14.99</span></div>
+    <div class="menu-item"><span class="menu-item-num">08</span><div class="menu-item-info"><div class="menu-item-name">Quattro Formaggi</div><div class="menu-item-desc">Mozzarella, gorgonzola, parmesan, brie</div></div><span class="menu-item-price">$17.99</span></div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery-section" id="gallery">
+  <div class="section-label fade-up">Behind the Flame</div>
+  <div class="sec-title fade-up" style="font-family:'Bebas Neue',sans-serif; font-size:72px; letter-spacing:4px;">Gallery</div>
+  <div class="gallery-masonry fade-up">
+    <div class="g-item tall" onclick="openLb('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&q=80')">
+      <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&q=80" alt="">
+      <div class="g-overlay"><span class="g-caption">Our Kitchen</span></div>
+    </div>
+    <div class="g-item" onclick="openLb('https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=1200&q=80')">
+      <img src="https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=600&q=80" alt="">
+      <div class="g-overlay"><span class="g-caption">The Craft</span></div>
+    </div>
+    <div class="g-item" onclick="openLb('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200&q=80')">
+      <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80" alt="">
+      <div class="g-overlay"><span class="g-caption">Fine Dining</span></div>
+    </div>
+    <div class="g-item" onclick="openLb('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&q=80')">
+      <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&q=80" alt="">
+      <div class="g-overlay"><span class="g-caption">The Ambiance</span></div>
+    </div>
+    <div class="g-item" onclick="openLb('https://images.unsplash.com/photo-1552566626-52f8b828add9?w=1200&q=80')">
+      <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?w=600&q=80" alt="">
+      <div class="g-overlay"><span class="g-caption">Interior</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIAL -->
+<section class="testimonial-section">
+  <div class="section-label" style="justify-content:center; margin-bottom:32px;">What People Say</div>
+  <p class="testimonial-text" id="testimonialText">
+    "The moment that crust hits your lips — charred, airy, kissed by fire — you stop thinking about anything else. This is not pizza. This is a religious experience."
+  </p>
+  <div class="testimonial-author" id="testimonialAuthor">Marco Rossi</div>
+  <div class="testimonial-role" id="testimonialRole">Food Critic, La Repubblica</div>
+  <div class="testimonial-nav">
+    <div class="t-dot active" onclick="setTestimonial(0)"></div>
+    <div class="t-dot" onclick="setTestimonial(1)"></div>
+    <div class="t-dot" onclick="setTestimonial(2)"></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="contact-info">
+    <div class="section-label">Visit Us</div>
+    <h2>Come <span>Hungry,</span><br>Leave Happy</h2>
+    <p>Whether you're joining us for a romantic dinner, a family feast, or simply craving the finest slice in the city — we're always ready for you.</p>
+    <div class="contact-details-list">
+      <div class="cdl-item">
+        <div class="cdl-icon">📍</div>
+        <div>
+          <div class="cdl-label">Address</div>
+          <div class="cdl-value">4908 Worrorra Road, Glasgow SG4 8RGS</div>
+        </div>
+      </div>
+      <div class="cdl-item">
+        <div class="cdl-icon">📞</div>
+        <div>
+          <div class="cdl-label">Reservations</div>
+          <div class="cdl-value">+1 900 234 567</div>
+        </div>
+      </div>
+      <div class="cdl-item">
+        <div class="cdl-icon">🕐</div>
+        <div>
+          <div class="cdl-label">Hours</div>
+          <div class="cdl-value">Mon–Sat: 11am – 11pm · Sun: 12pm – 10pm</div>
+        </div>
+      </div>
+      <div class="cdl-item">
+        <div class="cdl-icon">✉</div>
+        <div>
+          <div class="cdl-label">Email</div>
+          <div class="cdl-value">fire@pizzahouse.com</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="contact-form">
+    <div class="section-label" style="margin-bottom:28px">Send a Message</div>
+    <div class="form-row-2">
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" placeholder="Giovanni">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" placeholder="you@example.com">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Phone</label>
+      <input type="tel" placeholder="+1 234 567 890">
+    </div>
+    <div class="form-group">
+      <label>Your Message</label>
+      <textarea placeholder="Reservation request or anything on your mind..."></textarea>
+    </div>
+    <button class="btn-fire" style="width:100%; justify-content:center;" onclick="submitContact(this)">
+      <span>Send Message</span> <span>→</span>
+    </button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="nav-logo">
+        <span class="nav-logo-main">Pizza House</span>
+        <span class="nav-logo-sub">Fire &amp; Dough Since 1981</span>
+      </div>
+      <p>Authentic wood-fired Italian pizza crafted with love, tradition, and the finest imported ingredients.</p>
+    </div>
+    <div class="footer-col">
+      <h6>Menu</h6>
+      <ul>
+        <li><a href="#">Margherita Classics</a></li>
+        <li><a href="#">Seasonal Specials</a></li>
+        <li><a href="#">White Pizzas</a></li>
+        <li><a href="#">Calzones</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h6>Services</h6>
+      <ul>
+        <li><a href="#">Dine In</a></li>
+        <li><a href="#">Takeaway</a></li>
+        <li><a href="#">Catering</a></li>
+        <li><a href="#">Private Events</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h6>Info</h6>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Our Story</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Careers</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 Pizza House · All Rights Reserved · Fire &amp; Dough</p>
+    <div class="footer-socials">
+      <a href="#">f</a>
+      <a href="#">t</a>
+      <a href="#">ig</a>
+      <a href="#">yt</a>
+    </div>
+  </div>
+</footer>
+
+<!-- LIGHTBOX -->
+<div class="lb" id="lb" onclick="closeLb()">
+  <div class="lb-close">✕</div>
+  <img id="lbImg" src="" alt="">
+</div>
+
+<script>
+/* ─── CURSOR */
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx + 'px'; cursor.style.top = my + 'px'; });
+(function animate() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animate);
+})();
+document.querySelectorAll('a,button,.g-item,.video-card,.menu-item,.t-dot').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.width = '20px'; cursor.style.height = '20px'; });
+  el.addEventListener('mouseleave', () => { cursor.style.width = '12px'; cursor.style.height = '12px'; });
+});
+
+/* ─── NAV SCROLL */
+window.addEventListener('scroll', () => {
+  document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+/* ─── SCROLL REVEAL */
+const reveals = document.querySelectorAll('.fade-up');
+const ro = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+reveals.forEach(el => ro.observe(el));
+
+/* ─── EMBER PARTICLES */
+const particleContainer = document.getElementById('particles');
+for (let i = 0; i < 20; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const left = Math.random() * 100;
+  const dur = (2 + Math.random() * 3) + 's';
+  const delay = (Math.random() * 3) + 's';
+  const dx = (Math.random() - 0.5) * 80 + 'px';
+  p.style.cssText = `left:${left}%; bottom:${10 + Math.random() * 30}%; --dur:${dur}; --delay:${delay}; --dx:${dx}; background:hsl(${20+Math.random()*30},100%,${50+Math.random()*20}%);`;
+  particleContainer.appendChild(p);
+}
+
+/* ─── VIDEO TOGGLE */
+function toggleVid(id, overlay) {
+  const v = document.getElementById(id);
+  if (v.paused) {
+    v.play();
+    overlay.style.opacity = '0';
+    setTimeout(() => { overlay.style.opacity = ''; overlay.style.transition = 'opacity .5s'; }, 2000);
+  } else {
+    v.pause();
+    overlay.style.opacity = '1';
+  }
+}
+
+/* ─── ORDER TOAST */
+function addToOrder(name, price) {
+  const t = document.getElementById('orderToast');
+  t.textContent = '🍕 ' + name + ' (' + price + ') added!';
+  t.style.transform = 'translateX(-50%) translateY(0)';
+  setTimeout(() => { t.style.transform = 'translateX(-50%) translateY(80px)'; }, 2500);
+}
+
+/* ─── TESTIMONIALS */
+const testimonials = [
+  { text: '"The moment that crust hits your lips — charred, airy, kissed by fire — you stop thinking about anything else. This is not pizza. This is a religious experience."', author: 'Marco Rossi', role: 'Food Critic, La Repubblica' },
+  { text: '"I\'ve eaten in Napoli, in Rome, in Palermo. Pizza House in Glasgow made me forget I wasn\'t in Italy. That is the highest compliment I can give."', author: 'Sofia Bianchi', role: 'Travel Writer, Condé Nast' },
+  { text: '"Every single ingredient is chosen with obsessive care. The dough — made from scratch daily — has a character you simply won\'t find anywhere else."', author: 'Chef David Lau', role: 'Michelin Star Chef' },
+];
+function setTestimonial(i) {
+  const t = testimonials[i];
+  document.getElementById('testimonialText').textContent = t.text;
+  document.getElementById('testimonialAuthor').textContent = t.author;
+  document.getElementById('testimonialRole').textContent = t.role;
+  document.querySelectorAll('.t-dot').forEach((d, idx) => d.classList.toggle('active', idx === i));
+}
+let tIdx = 0;
+setInterval(() => { tIdx = (tIdx + 1) % testimonials.length; setTestimonial(tIdx); }, 5000);
+
+/* ─── CONTACT FORM */
+function submitContact(btn) {
+  btn.innerHTML = '<span>✓ Message Sent!</span>';
+  btn.style.background = 'linear-gradient(135deg,#1a7a1a,#2a9a2a)';
+  setTimeout(() => { btn.innerHTML = '<span>Send Message</span><span>→</span>'; btn.style.background = ''; }, 3000);
+}
+
+/* ─── LIGHTBOX */
+function openLb(src) { document.getElementById('lbImg').src = src; document.getElementById('lb').classList.add('open'); }
+function closeLb() { document.getElementById('lb').classList.remove('open'); }
+
+/* ─── SMOOTH LINKS */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }
+  });
+});
+</script>
+</body>
+</html>
